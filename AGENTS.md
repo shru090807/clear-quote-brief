@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Model calls go straight to Google Gemini with `GEMINI_API_KEY`, in `src/lib/review-request.server.ts` only; the user chose this over the Lovable gateway.
+- AI output is untrusted: `src/lib/verify.ts` (pure TypeScript, no React) checks it before anything renders, and statuses and questions are computed in code. Why: the app must never show an assumption as a fact.
+- No database tables, auth or extra routes; the draft lives in localStorage via `src/lib/draft.ts`.
