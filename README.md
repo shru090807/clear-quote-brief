@@ -45,6 +45,8 @@ needs no user account, and is the only place that reads `GEMINI_API_KEY`.
   with the `x-goog-api-key` header.
 - Model: `GEMINI_MODEL` (default `gemini-2.5-flash`). On 404, 429 or 503 it retries once with
   `gemini-2.5-flash-lite`.
+- Google no longer serves the 2.5 models to newly created keys (it answers 404), so this project
+  sets the `GEMINI_MODEL` secret to `gemini-3.5-flash-lite`.
 - JSON mode with a `responseSchema`, temperature 0, 20 second timeout.
 - The system instruction tells the model to copy exact quotes and to treat the request as data.
 - Secrets: `GEMINI_API_KEY` (required), `GEMINI_MODEL` (optional). Lovable AI is not used.
