@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildQuestions } from "@/lib/questions";
-import { decisionStatuses, findQuote, verify } from "@/lib/verify";
+import { briefMarkdown } from "@/lib/draft";
+import { decisionStatuses, findQuote, highlight, verify } from "@/lib/verify";
 
 const SAMPLE = "Build a modern website quickly";
 
@@ -70,5 +71,33 @@ describe("vague wording", () => {
   it("matches whole words only", () => {
     const { items } = verify("Add a quicksort demo and a newsroom", []);
     expect(items).toEqual([]);
+  });
+});
+
+describe("highlighting", () => {
+  it("marks every occurrence of a quote, whole words only", () => {
+    const text = "A modern shop. Modern checkout, awesome photos, some text, one page, other pages, last page.";
+    const { items } = verify(text, [{ category: "pages", status: "confirmed", quote: "page" }]);
+    const marked = highlight(text, items).filter((s) => s.status);
+    expect(marked.map((s) => [s.text, s.status])).toEqual([
+      ["modern", "unclear"],
+      ["Modern", "unclear"],
+      ["some", "unclear"],
+      ["page", "confirmed"],
+      ["page", "confirmed"],
+    ]);
+  });
+});
+
+describe("markdown download", () => {
+  it("lists only confirmed items and says To be confirmed elsewhere", () => {
+    const { items } = verify("Build a modern website quickly", [
+      { category: "deliverable", status: "confirmed", quote: "website" },
+    ]);
+    const md = briefMarkdown(items);
+    expect(md).toContain("## Deliverables\n\n- website");
+    expect(md).toContain("## Deadline\n\nTo be confirmed");
+    expect(md).toContain("- [ ] website");
+    expect(md).not.toContain("modern");
   });
 });

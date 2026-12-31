@@ -9,8 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CopyButton, Section, Tag } from "./parts";
-import { briefText, confirmedIn, type Draft } from "@/lib/draft";
+import { CopyButton, DownloadButton, Section, Tag } from "./parts";
+import { briefMarkdown, briefText, confirmedIn, type Draft } from "@/lib/draft";
 import { CATEGORIES, LABELS, type Category, type Item } from "@/lib/verify";
 
 type Change = (fn: (d: Draft) => Draft) => void;
@@ -133,7 +133,16 @@ export function BriefEditor({ draft, change }: { draft: Draft; change: Change })
   return (
     <Section
       title="Draft Brief and Deliverables Checklist"
-      action={<CopyButton label="Copy Brief & Checklist" getText={() => briefText(draft.items)} />}
+      action={
+        <div className="flex flex-wrap gap-2">
+          <CopyButton label="Copy Brief & Checklist" getText={() => briefText(draft.items)} />
+          <DownloadButton
+            label="Download Brief (.md)"
+            filename="briefready-draft.md"
+            getText={() => briefMarkdown(draft.items)}
+          />
+        </div>
+      }
     >
       <dl className="space-y-3">
         {CATEGORIES.map((category) => {

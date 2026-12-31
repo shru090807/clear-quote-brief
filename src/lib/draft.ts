@@ -85,3 +85,21 @@ export function questionsText(draft: Draft): string {
   if (!questions.length) return "No open questions.";
   return ["CLIENT QUESTIONS", "", ...questions.map((q, n) => `${n + 1}. ${q.text}`)].join("\n");
 }
+
+export function briefMarkdown(items: Item[]): string {
+  const lines = ["# Project Brief", ""];
+  for (const category of CATEGORIES) {
+    const own = confirmedIn(items, category);
+    lines.push(`## ${LABELS[category]}`, "");
+    lines.push(...(own.length ? own.map((i) => `- ${i.text}`) : ["To be confirmed"]), "");
+  }
+  const checklist = confirmedIn(items, "deliverable", "features");
+  lines.push("## Deliverables Checklist", "");
+  lines.push(
+    ...(checklist.length
+      ? checklist.map((i) => `- [${i.done ? "x" : " "}] ${i.text}`)
+      : ["To be confirmed"]),
+    "",
+  );
+  return lines.join("\n");
+}

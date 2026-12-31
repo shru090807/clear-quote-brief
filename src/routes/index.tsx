@@ -13,7 +13,20 @@ import { MAX_CHARS, verify } from "@/lib/verify";
 const TITLE = "BriefReady: from a vague request to a clear, honest brief";
 const DESCRIPTION =
   "Paste a vague client request and get an honest, editable project brief: what was said, what is unclear, and what is missing.";
-const SAMPLE = "Build a modern website quickly";
+const SAMPLES = [
+  {
+    label: "Try sample: Build a modern website quickly",
+    text: "Build a modern website quickly",
+  },
+  {
+    label: "Sample: Messy chat",
+    text: "Hey! Need an e-commerce store for our handmade candles ASAP. Simple checkout, maybe 4-5 pages, we have product photos ready. Needs to look super clean and modern!",
+  },
+  {
+    label: "Sample: Detailed request",
+    text: "Build a 3-page portfolio website (Home, Projects, Contact) for an architect. Client will provide all text and PDF case studies by Jan 15. Done when deployed on our custom domain with a working contact form.",
+  },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -110,13 +123,16 @@ function Index() {
           )}
 
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDraft((d) => ({ ...d, input: SAMPLE }))}
-            >
-              Try sample: Build a modern website quickly
-            </Button>
+            {SAMPLES.map((sample) => (
+              <Button
+                key={sample.label}
+                type="button"
+                variant="outline"
+                onClick={() => setDraft((d) => ({ ...d, input: sample.text }))}
+              >
+                {sample.label}
+              </Button>
+            ))}
             <Button
               type="button"
               disabled={!draft.input.trim() || loading}

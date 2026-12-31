@@ -142,6 +142,27 @@ export function findQuote(source: string, quote: string): [number, number] | nul
   return [start, last + 1];
 }
 
+const EDGE_RE = new RegExp(EDGE, "u");
+
+/** Every whole-word place a quote appears in the text, using the same matching as findQuote. */
+export function findAllQuotes(source: string, quote: string): [number, number][] {
+  const needle = normalize(quote).text.trim();
+  if (!needle) return [];
+  const hay = normalize(source);
+  const ranges: [number, number][] = [];
+  for (let at = hay.text.indexOf(needle); at >= 0; at = hay.text.indexOf(needle, at + 1)) {
+    const end = at + needle.length;
+    // "page" must not light up inside "pages", nor "some" inside "awesome".
+    const joinedBefore = EDGE_RE.test(hay.text.charAt(at - 1)) && EDGE_RE.test(needle.charAt(0));
+    const joinedAfter = EDGE_RE.test(hay.text.charAt(end)) && EDGE_RE.test(needle.charAt(needle.length - 1));
+    const start = hay.map[at];
+    const last = hay.map[end - 1];
+    if (joinedBefore || joinedAfter || start === undefined || last === undefined) continue;
+    ranges.push([start, last + 1]);
+  }
+  return ranges;
+}
+
 export function verify(text: string, aiItems: AiItem[]): { items: Item[]; removed: number } {
   const items: Item[] = [];
   const seen = new Set<string>();
@@ -217,13 +238,17 @@ export interface Segment {
   status: Status | null;
 }
 
-/** Splits the reviewed text into plain and highlighted runs. Unclear wins where quotes overlap. */
+/** Splits the reviewed text into plain and highlighted runs, marking every occurrence of each quote. Unclear wins where quotes overlap. */
 export function highlight(text: string, items: Item[]): Segment[] {
   const marks: (Status | null)[] = new Array<Status | null>(text.length).fill(null);
   for (const status of ["confirmed", "unclear"] as const) {
     for (const item of items) {
       if (item.status !== status || !item.range) continue;
-      for (let i = item.range[0]; i < Math.min(item.range[1], text.length); i++) marks[i] = status;
+      // The verified range always counts; repeats of the same words are found by search.
+      const quote = text.slice(item.range[0], item.range[1]);
+      for (const [from, to] of [item.range, ...findAllQuotes(text, quote)]) {
+        for (let i = from; i < Math.min(to, text.length); i++) marks[i] = status;
+      }
     }
   }
   const segments: Segment[] = [];

@@ -37,6 +37,13 @@ export function Results({
   const statuses = decisionStatuses(draft.items);
   const missing = DECISIONS.filter((d) => statuses[d] === "missing");
   const questions = currentQuestions(draft);
+  const confirmedCount = draft.items.filter((i) => i.status === "confirmed").length;
+  const unclearCount = draft.items.filter((i) => i.status === "unclear").length;
+  const advice = missing.length
+    ? "Clarify missing items before quoting"
+    : unclearCount
+      ? "Clarify unclear items before quoting"
+      : "Nothing missing or unclear";
 
   return (
     <div className="space-y-5">
@@ -59,6 +66,15 @@ export function Results({
       </Section>
 
       <Section title="Review Items">
+        <p
+          data-testid="status-summary"
+          className="mb-4 rounded-md border border-border bg-muted px-3 py-2 text-sm font-semibold"
+        >
+          <span className="text-confirmed">{confirmedCount} Confirmed</span> ·{" "}
+          <span className="text-unclear">{unclearCount} Unclear</span> ·{" "}
+          <span className="text-missing">{missing.length} Missing</span>
+          <span className="font-normal text-muted-foreground"> — {advice}</span>
+        </p>
         {draft.removed > 0 && (
           <p className="mb-4 rounded-md border border-border bg-muted px-3 py-2 text-sm">
             {draft.removed} unverified AI {draft.removed === 1 ? "item was" : "items were"} removed
